@@ -1,5 +1,7 @@
 # Home theme creator
 
+**[Try it here](https://zain-abbar.github.io/Layout-theme-Creator-For-Nintendo-Switch/)**
+
 A visual editor for Nintendo Switch themes. Design your menus on a live preview, then download `.nxtheme` files that install with NXThemes Installer.
 
 It's one HTML file and runs entirely in your browser. Your designs and pictures stay on your computer. The only thing it loads from the internet is the font for its own buttons and labels.
@@ -17,7 +19,7 @@ It's one HTML file and runs entirely in your browser. Your designs and pictures 
 
 ## Use it
 
-Open `index.html` in a browser on a computer. To put it online, turn on GitHub Pages for this repository (Settings, then Pages, then deploy from the main branch).
+Open the [online version](https://zain-abbar.github.io/Layout-theme-Creator-For-Nintendo-Switch/) on a computer, or download `index.html` and open it in your browser.
 
 ## Install a theme
 
