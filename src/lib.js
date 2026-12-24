@@ -233,15 +233,18 @@ const line=(F,on)=>{if(!on)F.hide("LineHeader_Root","N_Line","P_Line")};
 // all software: cells are 184 apart and icons 174 wide; shrink the icons just enough that the selected one and its outline stay clear of the next game
 const apFit=S=>{const g=(1+S.apG/100*tilt(S.apA))*lean(S.apTl).f/2,h=1.74*S.apTa;return Math.min(S.apZ/100,(181-S.cw)/(174*g),(h+7-S.cw)/(h*g))};
 // where the six columns sit, how far apart, and the middle of the first row (screen px from the top)
-// every row is the same six places, so a shape is a height for each column. Neighbours stay within 40% of a row, so sideways always means the same row,
+// every row is the same six places, so a shape is a height for each column. The console goes to whatever is most directly sideways among the boxes level with you (seen on a real Switch: row 2's first game went to row 1's last), so no box may be level with another row's,
 // and nothing rises more than 60 px (the most a published theme lifts this grid)
-function apGrid(S){const k=S.apC/100,p=184*k,q=(1.74*S.apTa+10)*k,e=615-87*k,h={rows:()=>0,arc:c=>1-((c-2.5)/2.5)**2,wave:c=>Math.sin(2*Math.PI*c/5),stairs:c=>c/5,zigzag:c=>c%2}[S.apF],v=[0,1,2,3,4,5].map(h);
-  const lo=Math.min(...v),hi=Math.max(...v),step=Math.max(1e-9,...v.slice(1).map((a,i)=>Math.abs(a-v[i]))),A=Math.sign(S.apB2)*Math.min(Math.abs(S.apB2)/((hi-lo)||1),.4*Math.min(p,q)/step);
-  let d=v.map(a=>(a-(lo+hi)/2)*A);const over=Math.max(0,S.apY+Math.max(...d)-60);d=d.map(a=>Math.round(a-over));
-  // boxes one column over must clear the rows above and below, or the console jumps to the row above
-  const rise=Math.max(...d.slice(1).map((a,i)=>Math.abs(a-d[i]))),full=174*k*S.apTa/100;
-  return{k,p,q,d,box:rise?Math.min(full,Math.floor(q-rise-4)):full,y:162+q/2-S.apY,
-  x:[0,1,2,3,4,5].map(c=>S.apD==="left"?-e+p*c:S.apD==="right"?e-p*(5-c):S.apD==="split"?(c<3?-e+p*c:e-p*(5-c)):p*(c-2.5))}}
+function apGrid(S){const k=S.apC/100,p=184*k,q=(1.74*S.apTa+10)*k,e=615-87*k,x=[0,1,2,3,4,5].map(c=>S.apD==="left"?-e+p*c:S.apD==="right"?e-p*(5-c):S.apD==="split"?(c<3?-e+p*c:e-p*(5-c)):p*(c-2.5)),
+  // stairs follow the real x, so each row is one exact straight line even with the gap in Split
+  h={rows:()=>0,arc:c=>1-((c-2.5)/2.5)**2,wave:c=>Math.sin(2*Math.PI*c/5),stairs:c=>(x[c]-x[0])/(x[5]-x[0]),zigzag:c=>c%2}[S.apF],v=[0,1,2,3,4,5].map(h);
+  const lo=Math.min(...v),hi=Math.max(...v),step=Math.max(1e-9,...v.slice(1).map((a,i)=>Math.abs(a-v[i]))),
+    // stairs line up with the far end of the next row, so they also stay gentle enough that the next game is clearly the more direct one
+    want=Math.abs(S.apB2)/((hi-lo)||1),most=Math.min(.4*Math.min(p,q)/step,(q-20)/((hi-lo||1)+step),S.apF==="stairs"?q/2.25:1e9),A=Math.sign(S.apB2)*Math.min(want,most);
+  let d=v.map(a=>(a-(lo+hi)/2)*A);const over=Math.max(0,S.apY+Math.max(...d)-60);d=d.map(a=>S.apF==="stairs"?+(a-over).toFixed(4):Math.round(a-over));
+  // so a box is only as tall as the gap the shape leaves between rows
+  const rise=Math.max(...d)-Math.min(...d),full=174*k*S.apTa/100;
+  return{k,p,q,d,x,capped:want>most+.5,box:rise?Math.min(full,Math.floor(q-rise-4)):full,y:162+q/2-S.apY}}
 // where the unlock dots sit: in Continue's place, tied to the symbol, or wherever they were put
 const dotPos=S=>{if(S.lkP==="with")return[S.lrx,S.lry];if(S.lkP==="own")return[S.ldx,S.ldy];const d=.86*S.ls+.2*S.lds+18;return[S.lx,Math.min(330,Math.max(-330,Math.round(S.ly+(S.lkP==="under"?-d:d))))]};
 // can every item be reached with the D-pad? Two readings of "next": something level with you, or the nearest within 45 degrees. Items are [x, y, box]
