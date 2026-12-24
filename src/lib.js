@@ -236,9 +236,11 @@ const apFit=S=>{const g=(1+S.apG/100*tilt(S.apA))*lean(S.apTl).f/2,h=1.74*S.apTa
 // every row is the same six places, so a shape is a height for each column. Neighbours stay within 40% of a row, so sideways always means the same row,
 // and nothing rises more than 60 px (the most a published theme lifts this grid)
 function apGrid(S){const k=S.apC/100,p=184*k,q=(1.74*S.apTa+10)*k,e=615-87*k,h={rows:()=>0,arc:c=>1-((c-2.5)/2.5)**2,wave:c=>Math.sin(2*Math.PI*c/5),stairs:c=>c/5,zigzag:c=>c%2}[S.apF],v=[0,1,2,3,4,5].map(h);
-  const lo=Math.min(...v),hi=Math.max(...v),step=Math.max(1e-9,...v.slice(1).map((a,i)=>Math.abs(a-v[i]))),A=Math.sign(S.apB2)*Math.min(Math.abs(S.apB2)/((hi-lo)||1),.4*p/step);
+  const lo=Math.min(...v),hi=Math.max(...v),step=Math.max(1e-9,...v.slice(1).map((a,i)=>Math.abs(a-v[i]))),A=Math.sign(S.apB2)*Math.min(Math.abs(S.apB2)/((hi-lo)||1),.4*Math.min(p,q)/step);
   let d=v.map(a=>(a-(lo+hi)/2)*A);const over=Math.max(0,S.apY+Math.max(...d)-60);d=d.map(a=>Math.round(a-over));
-  return{k,p,q,d,y:162+q/2-S.apY,
+  // boxes one column over must clear the rows above and below, or the console jumps to the row above
+  const rise=Math.max(...d.slice(1).map((a,i)=>Math.abs(a-d[i]))),full=174*k*S.apTa/100;
+  return{k,p,q,d,box:rise?Math.min(full,Math.floor(q-rise-4)):full,y:162+q/2-S.apY,
   x:[0,1,2,3,4,5].map(c=>S.apD==="left"?-e+p*c:S.apD==="right"?e-p*(5-c):S.apD==="split"?(c<3?-e+p*c:e-p*(5-c)):p*(c-2.5))}}
 // where the unlock dots sit: in Continue's place, tied to the symbol, or wherever they were put
 const dotPos=S=>{if(S.lkP==="with")return[S.lrx,S.lry];if(S.lkP==="own")return[S.ldx,S.ldy];const d=.86*S.ls+.2*S.lds+18;return[S.lx,Math.min(330,Math.max(-330,Math.round(S.ly+(S.lkP==="under"?-d:d))))]};
@@ -272,7 +274,7 @@ const MAKE={
   apps(S,F){const M="FlcCntMain",I="FlcBtnIconGame",z=apFit(S),g=z*S.apG/100;if(S.apHx||S.apHy)F.put(M,"N_Header",{Position:v3(S.apHx,360+S.apHy)});if(!S.apE){for(const p of["L_ReDL","L_Shop"])F.put(M,p,{Position:v3(5000,-108),Visible:false});F.put(M,"N_Btm",{Size:{X:10,Y:100}})}if(S.apTc){F.hide("FlcBalloon","P_Tip","P_TipShdw");const t=tint(S.apTb);F.put("FlcBalloon","P_Line",{...t,UsdPatches:[CW0,us("S_RoundRadius",2,S.apTr)]});F.put("FlcBalloon","P_Color",tint(S.apTt));F.f("FlcBalloon").Materials=[{MaterialName:"P_Line",ForegroundColor:"FFFFFFFF",BackgroundColor:"FFFFFFFF"}]}if(!S.apBx)F.hide("FlcBalloon","P_Line","P_Tip","P_TipShdw");if(S.apNs!==100)F.put("FlcBalloon","N_Root",{Scale:v2(S.apNs/100)});if(!S.apB)F.put(M,"L_BtnGrp",{Position:v3(0,5000),Visible:false});if(!S.apH)F.hide(M,"L_Header");line(F,S.apL);if(!S.apS)F.hide(M,"L_BtnSort");if(!S.apI)F.hide(M,"N_Sort");if(!S.apT)F.hide(I,"N_Tip");
     if(S.apR){const r=pct(S.apR,.9);for(const p of ["P_BtnBase","P_IconGame","P_Blank","P_BtnDecideKey","P_BtnTouch","P_InnerCursor","N_BtnFocusKey"])F.put(I,p,rad(r))}
     if(S.apC!==100||S.apD!=="mid"||S.apY||S.apF!=="rows"||S.apTa!==100){const G=apGrid(S),K="FlcBtnIconGameBlock"; // rows stack by the height of their parts
-      const ta=S.apTa/100;if(G.k!==1||ta!==1){F.put(I,"RootPane",{Scale:v2(G.k)});F.put(I,"B_Hit",{Scale:v2(+(1/G.k).toFixed(6)),Size:v2(174*G.k,174*G.k*ta)})}
+      const ta=S.apTa/100;if(G.k!==1||ta!==1)F.put(I,"RootPane",{Scale:v2(G.k)});if(G.k!==1||ta!==1||G.box<174){F.put(I,"B_Hit",{Scale:v2(+(1/G.k).toFixed(6)),Size:v2(174*G.k,G.box)})}
       if(ta!==1){for(const p of["P_BtnBase","P_IconGame","P_Blank","P_BtnDecideKey","P_BtnTouch","P_InnerCursor","N_BtnFocusKey"])F.put(I,p,{Size:v2(174,174*ta)});F.put(I,"N_Suspend",{Position:v3(0,-65-87*(ta-1))});F.put(I,"N_DL",{Position:v3(0,-64-87*(ta-1))})} // moving between games goes by this box's own size and ignores its scale: left at 174 the boxes overlap and a game gets skipped
       for(let r=0;r<8;r++)F.put(M,"L_BtnIconGame_0"+r,{Size:v2(1094,G.q)});
       F.put(K,"N_00",{Position:v3(0,S.apY),Size:v2(10,G.q)});G.x.forEach((x,c)=>F.put(K,"N_BtnIconGame_0"+c,{Position:v3(x,G.d[c]),Size:v2(174*G.k,174*G.k*ta)}))}

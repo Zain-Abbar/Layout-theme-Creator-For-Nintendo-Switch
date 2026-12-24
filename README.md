@@ -52,7 +52,7 @@ These have run on a real Switch:
 - System button animations, status bar colors and size, hiding the Wi-Fi symbol, and pop-up box colors
 - The lock screen options, including moving the news
 - Custom fonts, by copying the font folder
-- The all software layouts, moving the header and hiding the redownload button
+- The straight all software layouts, moving the header and hiding the redownload button
 
 These follow published community layouts but haven't been confirmed on a console yet:
 
@@ -60,6 +60,7 @@ These follow published community layouts but haven't been confirmed on a console
 - Hiding only the time or only the battery
 - Profile size, spacing and stacking
 - Colored title boxes in all software
+- Moving between games in the all software shapes (arc, wave, stairs, zigzag) after a fix for jumping to the row above
 - The settings, user page, player select and news menus
 
 ## Change the code
