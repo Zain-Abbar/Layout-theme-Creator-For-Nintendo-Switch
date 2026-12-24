@@ -60,6 +60,7 @@ These follow published community layouts but haven't been confirmed on a console
 - Hiding only the time or only the battery
 - Profile size, spacing and stacking
 - Colored title boxes in all software
+- Keeping titles above the game on every row in all software
 - Moving between games in the all software shapes (arc, wave, stairs, zigzag) after a fix for jumping to the row above
 - The settings, user page, player select and news menus
 
